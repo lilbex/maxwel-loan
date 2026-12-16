@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsc -p tsconfig.build.json && (tsc -p tsconfig.build.json --watch --preserveWatchOutput & node --watch --env-file=../../.env dist/main.js)",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "pnpm --filter @loan-platform/api-client build && tsc -p tsconfig.build.json",
     "start": "node --env-file-if-exists=../../.env dist/main.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",

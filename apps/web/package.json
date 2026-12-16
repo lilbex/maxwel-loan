@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev --port 3000",
-    "build": "next build",
+    "build": "pnpm --filter @loan-platform/api-client build && next build",
     "start": "next start --port 3000",
     "typecheck": "tsc --noEmit"
   },
