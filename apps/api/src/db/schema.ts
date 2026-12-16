@@ -286,6 +286,7 @@ export const loanProducts = pgTable(
   ],
 );
 
+
 /** Gapless per-lender numbering for the references staff read out and write down. */
 export const tenantCounters = pgTable(
   'tenant_counters',
