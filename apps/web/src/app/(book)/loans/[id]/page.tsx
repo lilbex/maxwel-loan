@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ApiError, formatNaira, type InstallmentStatus } from '@loan-platform/api-client';
 import { currentUser, serverApi } from '@/lib/api';
-import { LOAN_STATUS_LABELS, METHOD_LABELS } from '@/lib/product-labels';
+import { INSTALLMENT_TONES, LOAN_STATUS_LABELS, LOAN_TONES, METHOD_LABELS } from '@/lib/product-labels';
+import { Badge } from '../../badge';
 import { CancelButton, DisburseForm } from './loan-actions';
 import { NoteForm, WaiveForm } from './collection-actions';
 import { RecordPaymentForm } from './record-payment-form';
@@ -40,52 +41,22 @@ export default async function LoanPage({ params }: { params: Promise<{ id: strin
   return (
     <>
       <div className="page-head">
-        <h1 className="page-title">{loan.reference}</h1>
-        {waiting && me.permissions.includes('loans.approve') && <CancelButton id={id} />}
-        {paidOut && (
-          <Link className="button button-quiet" href={`/loans/${id}/statement`}>
-            Statement
-          </Link>
-        )}
+        <div>
+          <h1 className="page-title">{loan.borrowerName}</h1>
+          <p className="page-badges">
+            <span className="page-ref">{loan.reference}</span>
+            <Badge tone={LOAN_TONES[loan.status]}>{LOAN_STATUS_LABELS[loan.status]}</Badge>
+          </p>
+        </div>
+        <div className="page-actions">
+          {waiting && me.permissions.includes('loans.approve') && <CancelButton id={id} />}
+          {paidOut && (
+            <Link className="button button-quiet" href={`/loans/${id}/statement`}>
+              Statement
+            </Link>
+          )}
+        </div>
       </div>
-      <p className="page-status">{LOAN_STATUS_LABELS[loan.status]}</p>
-
-      <dl className="terms">
-        <dt>Borrower</dt>
-        <dd>
-          <Link href={`/borrowers/${loan.borrowerId}`}>{loan.borrowerName}</Link>
-        </dd>
-        <dt>Amount</dt>
-        <dd>{formatNaira(loan.principalKobo)}</dd>
-        <dt>Product</dt>
-        <dd>{terms.name}</dd>
-        <dt>Interest</dt>
-        <dd>
-          {terms.ratePercent}% per {terms.ratePeriod}, {METHOD_LABELS[terms.interestMethod].toLowerCase()}
-        </dd>
-        <dt>Repayments</dt>
-        <dd>{loan.termCount}</dd>
-        <dt>Application</dt>
-        <dd>
-          <Link href={`/applications/${loan.applicationId}`}>View application</Link>
-        </dd>
-        <dt>Approved by</dt>
-        <dd>{loan.approvedByName}</dd>
-        {loan.disbursementDate && (
-          <>
-            <dt>Paid out</dt>
-            <dd>
-              {longDate.format(new Date(loan.disbursementDate))}
-              {loan.origin === 'existing'
-                ? ', moved from paper records'
-                : `, ${paidFrom[loan.disbursementMethod ?? 'bank'].toLowerCase()}`}
-              {loan.disbursementReference ? `, reference ${loan.disbursementReference}` : ''}
-            </dd>
-          </>
-        )}
-      </dl>
-
-      {waiting && me.permissions.includes('loans.disburse') && <DisburseForm id={id} today={today} />}
 
       {paidOut && (
         <>
@@ -101,30 +72,30 @@ export default async function LoanPage({ params }: { params: Promise<{ id: strin
               </dd>
             </div>
             <div>
-              <dt>Principal owed</dt>
-              <dd>{formatNaira(outstanding.principalKobo)}</dd>
-            </div>
-            <div>
-              <dt>Interest owed</dt>
-              <dd>{formatNaira(outstanding.interestKobo)}</dd>
-            </div>
-            <div>
-              <dt>Penalties owed</dt>
-              <dd>{formatNaira(outstanding.penaltyKobo)}</dd>
+              <dt>Next repayment</dt>
+              <dd>{next ? formatNaira((BigInt(next.totalKobo) - BigInt(next.paidKobo)).toString()) : 'None'}</dd>
+              {next && <dd className="summary-note">Due {dueDate.format(new Date(next.dueDate))}</dd>}
             </div>
             <div>
               <dt>Paid so far</dt>
               <dd>{formatNaira(outstanding.paidKobo)}</dd>
             </div>
           </dl>
+          <p className="summary-breakdown">
+            Owed is {formatNaira(outstanding.principalKobo)} principal, {formatNaira(outstanding.interestKobo)} interest
+            {outstanding.feeKobo !== '0' ? `, ${formatNaira(outstanding.feeKobo)} fees` : ''}
+            {outstanding.penaltyKobo !== '0' ? ` and ${formatNaira(outstanding.penaltyKobo)} penalties` : ''}.
+          </p>
           {outstanding.overpaymentKobo !== '0' && (
-            <p className="page-status">
+            <p className="notice">
               The borrower has overpaid by {formatNaira(outstanding.overpaymentKobo)}. This is held in Borrower
               overpayments until it is refunded.
             </p>
           )}
         </>
       )}
+
+      {waiting && me.permissions.includes('loans.disburse') && <DisburseForm id={id} today={today} />}
 
       {loan.status === 'active' && me.permissions.includes('payments.record') && (
         <RecordPaymentForm
@@ -141,19 +112,19 @@ export default async function LoanPage({ params }: { params: Promise<{ id: strin
       )}
 
       {loan.installments.length > 0 && (
-        <section className="preview">
+        <section className="activity">
           <h2 className="activity-title">Repayment schedule</h2>
           <div className="sheet-scroll">
-            <table className="sheet">
+            <table className="sheet schedule">
               <thead>
                 <tr>
                   <th scope="col">Due</th>
                   <th className="amount" scope="col">Repayment</th>
-                  <th className="amount" scope="col">Principal</th>
-                  <th className="amount" scope="col">Interest</th>
-                  <th className="amount" scope="col">Fees</th>
-                  <th className="amount" scope="col">Paid</th>
-                  <th className="amount" scope="col">Penalty owed</th>
+                  <th className="amount col-wide" scope="col">Principal</th>
+                  <th className="amount col-wide" scope="col">Interest</th>
+                  <th className="amount col-wide" scope="col">Fees</th>
+                  <th className="amount col-wide" scope="col">Paid</th>
+                  <th className="amount col-wide" scope="col">Penalty owed</th>
                   <th scope="col">Status</th>
                 </tr>
               </thead>
@@ -162,13 +133,15 @@ export default async function LoanPage({ params }: { params: Promise<{ id: strin
                   <tr key={row.number}>
                     <td className="nowrap">{dueDate.format(new Date(row.dueDate))}</td>
                     <td className="amount">{formatNaira(row.totalKobo)}</td>
-                    <td className="amount">{formatNaira(row.principalKobo)}</td>
-                    <td className="amount">{formatNaira(row.interestKobo)}</td>
-                    <td className="amount">{row.feeKobo === '0' ? '' : formatNaira(row.feeKobo)}</td>
-                    <td className="amount">{row.paidKobo === '0' ? '' : formatNaira(row.paidKobo)}</td>
-                    <td className="amount">{row.penaltyOwedKobo === '0' ? '' : formatNaira(row.penaltyOwedKobo)}</td>
-                    <td className={row.status === 'overdue' ? 'nowrap amount-overdue' : 'nowrap'}>
-                      {INSTALLMENT_LABELS[row.status]}
+                    <td className="amount col-wide">{formatNaira(row.principalKobo)}</td>
+                    <td className="amount col-wide">{formatNaira(row.interestKobo)}</td>
+                    <td className="amount col-wide">{row.feeKobo === '0' ? '' : formatNaira(row.feeKobo)}</td>
+                    <td className="amount col-wide">{row.paidKobo === '0' ? '' : formatNaira(row.paidKobo)}</td>
+                    <td className="amount col-wide">
+                      {row.penaltyOwedKobo === '0' ? '' : formatNaira(row.penaltyOwedKobo)}
+                    </td>
+                    <td>
+                      <Badge tone={INSTALLMENT_TONES[row.status]}>{INSTALLMENT_LABELS[row.status]}</Badge>
                     </td>
                   </tr>
                 ))}
@@ -178,25 +151,64 @@ export default async function LoanPage({ params }: { params: Promise<{ id: strin
         </section>
       )}
 
+      <section className="activity">
+        <h2 className="activity-title">Loan details</h2>
+        <dl className="terms">
+          <dt>Borrower</dt>
+          <dd>
+            <Link href={`/borrowers/${loan.borrowerId}`}>{loan.borrowerName}</Link>
+          </dd>
+          <dt>Amount</dt>
+          <dd>{formatNaira(loan.principalKobo)}</dd>
+          <dt>Product</dt>
+          <dd>{terms.name}</dd>
+          <dt>Interest</dt>
+          <dd>
+            {terms.ratePercent}% per {terms.ratePeriod}, {METHOD_LABELS[terms.interestMethod].toLowerCase()}
+          </dd>
+          <dt>Repayments</dt>
+          <dd>{loan.termCount}</dd>
+          <dt>Application</dt>
+          <dd>
+            <Link href={`/applications/${loan.applicationId}`}>View application</Link>
+          </dd>
+          <dt>Approved by</dt>
+          <dd>{loan.approvedByName}</dd>
+          {loan.disbursementDate && (
+            <>
+              <dt>Paid out</dt>
+              <dd>
+                {longDate.format(new Date(loan.disbursementDate))}
+                {loan.origin === 'existing'
+                  ? ', moved from paper records'
+                  : `, ${paidFrom[loan.disbursementMethod ?? 'bank'].toLowerCase()}`}
+                {loan.disbursementReference ? `, reference ${loan.disbursementReference}` : ''}
+              </dd>
+            </>
+          )}
+        </dl>
+      </section>
+
       {loan.payments.length > 0 && (
         <section className="activity">
           <h2 className="activity-title">Repayments</h2>
-          <ul className="activity-list">
+          <ul className="row-list">
             {loan.payments.map((payment) => (
               <li key={payment.id}>
-                <Link href={`/repayments/${payment.id}`}>
-                  {payment.reference}, {formatNaira(payment.amountKobo)}
-                </Link>
                 <span>
-                  {payment.isOpening
-                    ? 'Paid before the move, '
-                    : payment.reversesPaymentId
-                      ? 'Correction, '
-                      : payment.reversedByPaymentId
-                        ? 'Corrected, '
-                        : ''}
-                  {dueDate.format(new Date(payment.paymentDate))}
+                  <Link href={`/repayments/${payment.id}`}>{payment.reference}</Link>
+                  <span className="row-list-meta">
+                    {payment.isOpening
+                      ? 'Paid before the move, '
+                      : payment.reversesPaymentId
+                        ? 'Correction, '
+                        : payment.reversedByPaymentId
+                          ? 'Corrected, '
+                          : ''}
+                    {dueDate.format(new Date(payment.paymentDate))}
+                  </span>
                 </span>
+                <span className="row-list-amount">{formatNaira(payment.amountKobo)}</span>
               </li>
             ))}
           </ul>
@@ -208,15 +220,15 @@ export default async function LoanPage({ params }: { params: Promise<{ id: strin
           <h2 className="activity-title">Collection notes</h2>
           {me.permissions.includes('collections.manage') && <NoteForm loanId={id} today={today} />}
           {loan.notes.length > 0 && (
-            <ul className="activity-list">
+            <ul className="row-list row-list-activity">
               {loan.notes.map((note) => (
                 <li key={note.id}>
                   <span>
-                    {OUTCOME_LABELS[note.outcome]}: {note.note}
+                    <strong>{OUTCOME_LABELS[note.outcome]}:</strong> {note.note}
                     {note.promisedDate ? `. Promised ${dueDate.format(new Date(note.promisedDate))}` : ''}
                     {note.promisedAmountKobo ? `, ${formatNaira(note.promisedAmountKobo)}` : ''}
                   </span>
-                  <span className="nowrap">
+                  <span className="row-list-meta">
                     {note.recordedByName}, {stamp.format(new Date(note.createdAt))}
                   </span>
                 </li>

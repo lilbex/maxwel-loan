@@ -35,11 +35,11 @@ export default async function BorrowersPage({ searchParams }: { searchParams: Pr
         </p>
       ) : (
         <div className="sheet-scroll">
-          <table className="sheet">
+          <table className="sheet sheet-cards">
             <thead>
               <tr>
-                <th scope="col">Reference</th>
                 <th scope="col">Name</th>
+                <th scope="col">Reference</th>
                 <th scope="col">Phone</th>
                 <th scope="col">Business</th>
               </tr>
@@ -47,12 +47,12 @@ export default async function BorrowersPage({ searchParams }: { searchParams: Pr
             <tbody>
               {borrowers.map((borrower) => (
                 <tr key={borrower.id}>
-                  <td className="nowrap">{borrower.reference}</td>
-                  <td>
+                  <td data-label="Name">
                     <Link href={`/borrowers/${borrower.id}`}>{borrower.fullName}</Link>
                   </td>
-                  <td className="nowrap">{borrower.phone}</td>
-                  <td>{borrower.businessName}</td>
+                  <td data-label="Reference" className="nowrap">{borrower.reference}</td>
+                  <td data-label="Phone" className="nowrap">{borrower.phone}</td>
+                  <td data-label="Business">{borrower.businessName}</td>
                 </tr>
               ))}
             </tbody>

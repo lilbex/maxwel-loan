@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ApiError, formatNaira } from '@loan-platform/api-client';
 import { currentUser, serverApi } from '@/lib/api';
-import { APPLICATION_STATUS_LABELS, LOAN_STATUS_LABELS } from '@/lib/product-labels';
+import { APPLICATION_STATUS_LABELS, APPLICATION_TONES, LOAN_STATUS_LABELS, LOAN_TONES } from '@/lib/product-labels';
+import { Badge } from '../../badge';
 
 export default async function BorrowerPage({ params }: { params: Promise<{ id: string }> }) {
   const [{ id }, api, me] = await Promise.all([params, serverApi(), currentUser()]);
@@ -75,7 +76,7 @@ export default async function BorrowerPage({ params }: { params: Promise<{ id: s
                 <Link href={`/loans/${loan.id}`}>
                   {loan.reference}, {formatNaira(loan.principalKobo)}
                 </Link>
-                <span>{LOAN_STATUS_LABELS[loan.status]}</span>
+                <Badge tone={LOAN_TONES[loan.status]}>{LOAN_STATUS_LABELS[loan.status]}</Badge>
               </li>
             ))}
           </ul>
@@ -91,7 +92,7 @@ export default async function BorrowerPage({ params }: { params: Promise<{ id: s
                 <Link href={`/applications/${application.id}`}>
                   {application.reference}, {formatNaira(application.principalKobo)}
                 </Link>
-                <span>{APPLICATION_STATUS_LABELS[application.status]}</span>
+                <Badge tone={APPLICATION_TONES[application.status]}>{APPLICATION_STATUS_LABELS[application.status]}</Badge>
               </li>
             ))}
           </ul>

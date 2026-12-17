@@ -43,7 +43,7 @@ export default async function StatementPage({ params }: { params: Promise<{ id: 
       </dl>
 
       <div className="sheet-scroll statement-table">
-        <table className="sheet">
+        <table className="sheet sheet-cards">
           <thead>
             <tr>
               <th scope="col">Date</th>
@@ -57,12 +57,12 @@ export default async function StatementPage({ params }: { params: Promise<{ id: 
           <tbody>
             {statement.lines.map((line, index) => (
               <tr key={index}>
-                <td className="nowrap">{date.format(new Date(line.date))}</td>
-                <td>{line.description}</td>
-                <td className="nowrap">{line.reference}</td>
-                <td className="amount">{line.chargedKobo === '0' ? '' : formatNaira(line.chargedKobo)}</td>
-                <td className="amount">{line.paidKobo === '0' ? '' : formatNaira(line.paidKobo)}</td>
-                <td className="amount">{signed(line.balanceKobo)}</td>
+                <td data-label="Date" className="nowrap">{date.format(new Date(line.date))}</td>
+                <td data-label="Details">{line.description}</td>
+                <td data-label="Reference" className="nowrap">{line.reference}</td>
+                <td data-label="Owed" className="amount">{line.chargedKobo === '0' ? '' : formatNaira(line.chargedKobo)}</td>
+                <td data-label="Paid" className="amount">{line.paidKobo === '0' ? '' : formatNaira(line.paidKobo)}</td>
+                <td data-label="Balance" className="amount">{signed(line.balanceKobo)}</td>
               </tr>
             ))}
           </tbody>

@@ -57,7 +57,7 @@ export default async function DisbursementsReportPage({
         <p className="page-status">No loans were paid out in this period.</p>
       ) : (
         <div className="sheet-scroll statement-table">
-          <table className="sheet">
+          <table className="sheet sheet-cards">
             <thead>
               <tr>
                 <th scope="col">Date</th>
@@ -73,16 +73,16 @@ export default async function DisbursementsReportPage({
             <tbody>
               {report.rows.map((row) => (
                 <tr key={row.loanId}>
-                  <td className="nowrap">{date.format(new Date(row.date))}</td>
-                  <td className="nowrap">
+                  <td data-label="Date" className="nowrap">{date.format(new Date(row.date))}</td>
+                  <td data-label="Loan" className="nowrap">
                     <Link href={`/loans/${row.loanId}`}>{row.loanReference}</Link>
                   </td>
-                  <td>{row.borrowerName}</td>
-                  <td>{row.productName}</td>
-                  <td>{METHOD[row.method]}</td>
-                  <td className="amount">{formatNaira(row.principalKobo)}</td>
-                  <td className="amount">{row.feesDeductedKobo === '0' ? '' : formatNaira(row.feesDeductedKobo)}</td>
-                  <td className="amount">{formatNaira(row.paidOutKobo)}</td>
+                  <td data-label="Borrower">{row.borrowerName}</td>
+                  <td data-label="Product">{row.productName}</td>
+                  <td data-label="From">{METHOD[row.method]}</td>
+                  <td data-label="Loan amount" className="amount">{formatNaira(row.principalKobo)}</td>
+                  <td data-label="Fees deducted" className="amount">{row.feesDeductedKobo === '0' ? '' : formatNaira(row.feesDeductedKobo)}</td>
+                  <td data-label="Paid out" className="amount">{formatNaira(row.paidOutKobo)}</td>
                 </tr>
               ))}
             </tbody>

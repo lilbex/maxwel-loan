@@ -55,7 +55,7 @@ export default async function OpeningBalancesPage() {
         <p className="page-status">No loans moved yet. Add each active loan from the paper records.</p>
       ) : (
         <div className="sheet-scroll statement-table">
-          <table className="sheet">
+          <table className="sheet sheet-cards">
             <thead>
               <tr>
                 <th scope="col">Loan</th>
@@ -68,13 +68,13 @@ export default async function OpeningBalancesPage() {
             <tbody>
               {summary.rows.map((row) => (
                 <tr key={row.loanId}>
-                  <td className="nowrap">
+                  <td data-label="Loan" className="nowrap">
                     <Link href={`/loans/${row.loanId}`}>{row.loanReference}</Link>
                   </td>
-                  <td>{row.borrowerName}</td>
-                  <td className="amount">{formatNaira(row.principalKobo)}</td>
-                  <td className="amount">{row.paidBeforeKobo === '0' ? '' : formatNaira(row.paidBeforeKobo)}</td>
-                  <td className="amount">{formatNaira(row.owedAtMoveKobo)}</td>
+                  <td data-label="Borrower">{row.borrowerName}</td>
+                  <td data-label="Original amount" className="amount">{formatNaira(row.principalKobo)}</td>
+                  <td data-label="Paid before" className="amount">{row.paidBeforeKobo === '0' ? '' : formatNaira(row.paidBeforeKobo)}</td>
+                  <td data-label="Owed when moved" className="amount">{formatNaira(row.owedAtMoveKobo)}</td>
                 </tr>
               ))}
             </tbody>

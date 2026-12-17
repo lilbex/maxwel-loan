@@ -86,7 +86,7 @@ export default async function PortfolioReportPage() {
         <p className="page-status">No active loans yet.</p>
       ) : (
         <div className="sheet-scroll statement-table">
-          <table className="sheet">
+          <table className="sheet sheet-cards">
             <thead>
               <tr>
                 <th scope="col">Product</th>
@@ -99,11 +99,11 @@ export default async function PortfolioReportPage() {
             <tbody>
               {report.products.map((row) => (
                 <tr key={row.productName}>
-                  <td>{row.productName}</td>
-                  <td className="amount">{row.activeLoans}</td>
-                  <td className="amount">{formatNaira(row.principalOutstandingKobo)}</td>
-                  <td className="amount">{formatNaira(row.principalOverdueOver30Kobo)}</td>
-                  <td className="amount">{row.par30Percent}%</td>
+                  <td data-label="Product">{row.productName}</td>
+                  <td data-label="Active loans" className="amount">{row.activeLoans}</td>
+                  <td data-label="Principal outstanding" className="amount">{formatNaira(row.principalOutstandingKobo)}</td>
+                  <td data-label="Over 30 days late" className="amount">{formatNaira(row.principalOverdueOver30Kobo)}</td>
+                  <td data-label="At risk" className="amount">{row.par30Percent}%</td>
                 </tr>
               ))}
             </tbody>

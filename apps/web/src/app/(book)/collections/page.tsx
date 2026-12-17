@@ -74,7 +74,7 @@ export default async function CollectionsPage({ searchParams }: { searchParams: 
         <p className="page-status">{report.activeLoans === 0 ? 'No active loans yet.' : 'Nothing on this list.'}</p>
       ) : (
         <div className="sheet-scroll">
-          <table className="sheet">
+          <table className="sheet sheet-cards">
             <thead>
               <tr>
                 <th scope="col">Borrower</th>
@@ -90,20 +90,20 @@ export default async function CollectionsPage({ searchParams }: { searchParams: 
             <tbody>
               {rows.map((row) => (
                 <tr key={row.loanId}>
-                  <td>
+                  <td data-label="Borrower">
                     <Link href={`/borrowers/${row.borrowerId}`}>{row.borrowerName}</Link>
                   </td>
-                  <td className="nowrap">
+                  <td data-label="Phone" className="nowrap">
                     <a href={`tel:${row.borrowerPhone.replace(/[^+\d]/g, '')}`}>{row.borrowerPhone}</a>
                   </td>
-                  <td className="nowrap">
+                  <td data-label="Loan" className="nowrap">
                     <Link href={`/loans/${row.loanId}`}>{row.loanReference}</Link>
                   </td>
-                  <td className="amount">{row.daysOverdue || ''}</td>
-                  <td className="amount">{row.overdueKobo === '0' ? '' : formatNaira(row.overdueKobo)}</td>
-                  <td className="amount">{row.dueTodayKobo === '0' ? '' : formatNaira(row.dueTodayKobo)}</td>
-                  <td className="nowrap">{row.nextDueDate ? date.format(new Date(row.nextDueDate)) : ''}</td>
-                  <td>
+                  <td data-label="Days late" className="amount">{row.daysOverdue || ''}</td>
+                  <td data-label="Overdue" className="amount">{row.overdueKobo === '0' ? '' : formatNaira(row.overdueKobo)}</td>
+                  <td data-label="Due today" className="amount">{row.dueTodayKobo === '0' ? '' : formatNaira(row.dueTodayKobo)}</td>
+                  <td data-label="Next due" className="nowrap">{row.nextDueDate ? date.format(new Date(row.nextDueDate)) : ''}</td>
+                  <td data-label="Latest note">
                     {row.lastNote}
                     {row.promisedDate ? ` (promised ${date.format(new Date(row.promisedDate))})` : ''}
                   </td>

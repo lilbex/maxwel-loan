@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ApiError, formatNaira } from '@loan-platform/api-client';
 import { currentUser, serverApi } from '@/lib/api';
-import { APPLICATION_STATUS_LABELS, DECISION_LABELS } from '@/lib/product-labels';
+import { APPLICATION_STATUS_LABELS, APPLICATION_TONES, DECISION_LABELS } from '@/lib/product-labels';
+import { Badge } from '../../badge';
 import { DecisionForm, SubmitButton } from './application-actions';
 
 export default async function ApplicationPage({ params }: { params: Promise<{ id: string }> }) {
@@ -41,7 +42,9 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
           </Link>
         )}
       </div>
-      <p className="page-status">{APPLICATION_STATUS_LABELS[application.status]}</p>
+      <p className="page-badges">
+        <Badge tone={APPLICATION_TONES[application.status]}>{APPLICATION_STATUS_LABELS[application.status]}</Badge>
+      </p>
 
       <dl className="terms">
         <dt>Borrower</dt>

@@ -17,7 +17,7 @@ export default async function RepaymentsPage() {
         <p className="page-status">No repayments yet. Open an active loan to record one.</p>
       ) : (
         <div className="sheet-scroll">
-          <table className="sheet">
+          <table className="sheet sheet-cards">
             <thead>
               <tr>
                 <th scope="col">Receipt</th>
@@ -31,15 +31,15 @@ export default async function RepaymentsPage() {
             <tbody>
               {payments.map((payment) => (
                 <tr key={payment.id}>
-                  <td className="nowrap">
+                  <td data-label="Receipt" className="nowrap">
                     <Link href={`/repayments/${payment.id}`}>{payment.reference}</Link>
                   </td>
-                  <td className="nowrap">{date.format(new Date(payment.paymentDate))}</td>
-                  <td>{payment.borrowerName}</td>
-                  <td className="nowrap">
+                  <td data-label="Date" className="nowrap">{date.format(new Date(payment.paymentDate))}</td>
+                  <td data-label="Borrower">{payment.borrowerName}</td>
+                  <td data-label="Loan" className="nowrap">
                     <Link href={`/loans/${payment.loanId}`}>{payment.loanReference}</Link>
                   </td>
-                  <td>
+                  <td data-label="Note">
                     {payment.isOpening
                       ? 'Paid before the move'
                       : payment.reversesPaymentId
@@ -48,7 +48,7 @@ export default async function RepaymentsPage() {
                           ? 'Corrected'
                           : ''}
                   </td>
-                  <td className="amount">{formatNaira(payment.amountKobo)}</td>
+                  <td data-label="Amount" className="amount">{formatNaira(payment.amountKobo)}</td>
                 </tr>
               ))}
             </tbody>

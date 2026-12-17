@@ -64,7 +64,7 @@ export default async function CollectedReportPage({
             <p className="field-note report-note">Corrections show as negative amounts on the date they were made.</p>
           )}
           <div className="sheet-scroll statement-table">
-            <table className="sheet">
+            <table className="sheet sheet-cards">
               <thead>
                 <tr>
                   <th scope="col">Date</th>
@@ -81,15 +81,15 @@ export default async function CollectedReportPage({
               <tbody>
                 {report.days.map((day) => (
                   <tr key={day.date}>
-                    <td className="nowrap">{date.format(new Date(day.date))}</td>
-                    <td className="amount">{money(day.cashKobo)}</td>
-                    <td className="amount">{money(day.bankKobo)}</td>
-                    <td className="amount">{money(day.principalKobo)}</td>
-                    <td className="amount">{money(day.interestKobo)}</td>
-                    <td className="amount">{money(day.feesKobo)}</td>
-                    <td className="amount">{money(day.penaltiesKobo)}</td>
-                    <td className="amount">{money(day.overpaymentsKobo)}</td>
-                    <td className="amount">{money(day.totalKobo)}</td>
+                    <td data-label="Date" className="nowrap">{date.format(new Date(day.date))}</td>
+                    <td data-label="Cash" className="amount">{money(day.cashKobo)}</td>
+                    <td data-label="Bank" className="amount">{money(day.bankKobo)}</td>
+                    <td data-label="Principal" className="amount">{money(day.principalKobo)}</td>
+                    <td data-label="Interest" className="amount">{money(day.interestKobo)}</td>
+                    <td data-label="Fees" className="amount">{money(day.feesKobo)}</td>
+                    <td data-label="Penalties" className="amount">{money(day.penaltiesKobo)}</td>
+                    <td data-label="Overpaid" className="amount">{money(day.overpaymentsKobo)}</td>
+                    <td data-label="Total" className="amount">{money(day.totalKobo)}</td>
                   </tr>
                 ))}
               </tbody>

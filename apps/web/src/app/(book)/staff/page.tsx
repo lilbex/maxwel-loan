@@ -11,7 +11,7 @@ export default async function StaffPage() {
     <>
       <h1 className="page-title">Staff</h1>
       <div className="sheet-scroll">
-        <table className="sheet">
+        <table className="sheet sheet-cards">
           <thead>
             <tr>
               <th scope="col">Name</th>
@@ -22,9 +22,9 @@ export default async function StaffPage() {
           <tbody>
             {staff.map((member) => (
               <tr key={member.id}>
-                <td>{member.fullName}</td>
-                <td>{member.email}</td>
-                <td>{member.roles.join(', ')}</td>
+                <td data-label="Name">{member.fullName}</td>
+                <td data-label="Email">{member.email}</td>
+                <td data-label="Roles">{member.roles.join(', ')}</td>
               </tr>
             ))}
           </tbody>

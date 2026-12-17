@@ -44,3 +44,26 @@ export const LOAN_STATUS_LABELS = {
 };
 
 export const DECISION_LABELS = { approved: 'Approved', rejected: 'Rejected', returned: 'Returned for changes' };
+
+export type Tone = 'good' | 'warn' | 'bad' | 'muted';
+
+export const APPLICATION_TONES: Record<keyof typeof APPLICATION_STATUS_LABELS, Tone> = {
+  draft: 'muted',
+  submitted: 'warn',
+  approved: 'good',
+  rejected: 'bad',
+};
+
+export const LOAN_TONES: Record<keyof typeof LOAN_STATUS_LABELS, Tone> = {
+  approved: 'warn',
+  active: 'good',
+  closed: 'muted',
+  cancelled: 'muted',
+};
+
+export const INSTALLMENT_TONES: Record<'paid' | 'part_paid' | 'overdue' | 'due', Tone> = {
+  paid: 'good',
+  part_paid: 'warn',
+  overdue: 'bad',
+  due: 'muted',
+};

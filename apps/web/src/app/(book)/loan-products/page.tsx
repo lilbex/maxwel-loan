@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { formatNaira } from '@loan-platform/api-client';
+import { Badge } from '../badge';
 import { currentUser, serverApi } from '@/lib/api';
 import { FREQUENCY_LABELS, METHOD_LABELS, TERM_UNITS } from '@/lib/product-labels';
 
@@ -29,7 +30,7 @@ export default async function LoanProductsPage() {
         </p>
       ) : (
         <div className="sheet-scroll">
-          <table className="sheet">
+          <table className="sheet sheet-cards">
             <thead>
               <tr>
                 <th scope="col">Product</th>
@@ -41,18 +42,18 @@ export default async function LoanProductsPage() {
             <tbody>
               {products.map((product) => (
                 <tr key={product.id}>
-                  <td>
+                  <td data-label="Product">
                     <Link href={`/loan-products/${product.id}`}>{product.name}</Link>
-                    {product.status === 'archived' && <span className="tag">Archived</span>}
+                    {product.status === 'archived' && <Badge tone="muted">Archived</Badge>}
                   </td>
-                  <td>
+                  <td data-label="Interest">
                     {product.ratePercent}% per {product.ratePeriod}, {METHOD_LABELS[product.interestMethod].toLowerCase()}
                   </td>
-                  <td>
+                  <td data-label="Repayment">
                     {FREQUENCY_LABELS[product.repaymentFrequency]}, {product.minTerm} to {product.maxTerm}{' '}
                     {TERM_UNITS[product.repaymentFrequency]}
                   </td>
-                  <td className="amount">
+                  <td data-label="Amount" className="amount">
                     {formatNaira(product.minPrincipalKobo)} to {formatNaira(product.maxPrincipalKobo)}
                   </td>
                 </tr>
