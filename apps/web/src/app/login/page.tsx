@@ -4,7 +4,7 @@ export default function LoginPage() {
   return (
     <main className="cover-layout">
       <div className="cover">
-        <h1 className="cover-title">Your loan book, kept to the kobo.</h1>
+        <h1 className="cover-title">Your loan book, to the kobo.</h1>
       </div>
       <div className="signin">
         <LoginForm />
